@@ -51,10 +51,7 @@ public class ItemDeserializer extends StdDeserializer<JSONValue> {
 				return new JSONValue(getString(node, false));
 			} else {
 				List<String> result = new LinkedList<>();
-				for (Iterator<JsonNode> it = node.elements(); it.hasNext();) {
-					JsonNode child = it.next();
-					result.add(child.asText());
-				}
+				addArrayValues(node, result);
 				return new JSONValue(result);
 			}
 		}
@@ -65,21 +62,37 @@ public class ItemDeserializer extends StdDeserializer<JSONValue> {
 	}
 
 	public boolean isFunction(JsonNode node) {
-		if (node.isArray()) {
-			for (Iterator<JsonNode> it = node.elements(); it.hasNext();) {
-				JsonNode child = it.next();
-				if (child.isArray() && isFunction(child)) {
-					return true;
-				}
-				if (child.isContainerNode()) {
-					JsonNode type = child.get(TYPE);
-					if (type != null) {
-						return true;
-					}
-				}
+		if (!node.isArray()) {
+			return false;
+		}
+		boolean containsFunction = false;
+		boolean containsValue = false;
+		for (Iterator<JsonNode> it = node.elements(); it.hasNext();) {
+			JsonNode child = it.next();
+			if (child.isValueNode()) {
+				containsValue = true;
+			} else if (child.isArray() && isFunction(child)) {
+				containsFunction = true;
+			} else if (child.isContainerNode() && child.get(TYPE) != null) {
+				containsFunction = true;
 			}
 		}
-		return false;
+		return containsFunction && !containsValue;
+	}
+
+	private void addArrayValues(JsonNode node, List<String> result) {
+		for (Iterator<JsonNode> it = node.elements(); it.hasNext();) {
+			JsonNode child = it.next();
+			if (child.isArray()) {
+				if (isFunction(child)) {
+					result.add(getString(child, false));
+				} else {
+					addArrayValues(child, result);
+				}
+			} else {
+				result.add(child.asText());
+			}
+		}
 	}
 
 	public String getString(JsonNode node, boolean isArguments) {
