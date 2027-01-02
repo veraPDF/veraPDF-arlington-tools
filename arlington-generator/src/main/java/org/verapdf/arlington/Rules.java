@@ -493,6 +493,7 @@ public class Rules {
 		}
 		String valuesString = String.join(", ", possibleValues);
 		if (!possibleValues.isEmpty()) {
+			entry.addTypeValueProperty(type);
 			test.delete(test.length() - 4, test.length());
 			ProfileGeneration.writeRule(version, 6, object.getModelType(), getClause(object, entry, type), test.toString(),
 					String.format(possibleValues.size() == 1 ? POSSIBLE_VALUE_DESCRIPTION : POSSIBLE_VALUES_DESCRIPTION,
@@ -529,7 +530,6 @@ public class Rules {
 				test.append(propertyName).append(" == ").append(type.getValueWithSeparator(propertyValue)).append(" || ");
 				possibleValues.add(propertyValue);
 				baseValues.add(propertyValue);
-				entry.addTypeValueProperty(type);
 				continue;
 			} else if (propertyValue.contains(PredicatesParser.EVAL_PREDICATE)) {
 				continue;
@@ -596,7 +596,6 @@ public class Rules {
 			}
 			test.append(propertyName).append(" == ").append(type.getValueWithSeparator(possibleValue)).append(" || ");
 			possibleValues.add(possibleValue);
-			entry.addTypeValueProperty(type);
 		}
 		// One name can be both an extension in an older edition and a base
 		// value in this edition. Check all alternatives before emitting rule 27.
